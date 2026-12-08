@@ -587,6 +587,7 @@ class FrameSet:
                 if id not in (None, "", attrs.NOTHING):
                     raise FrameTreeUsageError(f"Root rows don't have any IDs ({id})")
                 return self.root
+            self.tree._ensure_populated()
             if id is not attrs.NOTHING:
                 if id_kwargs:
                     raise FrameTreeUsageError(
@@ -656,6 +657,7 @@ class FrameSet:
         with self.tree:
             if frequency == self.root_freq:
                 return [self.root]
+            self.tree._ensure_populated()
             try:
                 rows = self.root.children[frequency].values()
             except KeyError:
@@ -686,6 +688,7 @@ class FrameSet:
         if frequency == self.root_freq:
             return [None]
         with self.tree:
+            self.tree._ensure_populated()
             try:
                 return list(self.root.children[frequency].keys())
             except KeyError:
