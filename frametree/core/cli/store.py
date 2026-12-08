@@ -1,4 +1,5 @@
 from operator import itemgetter
+from pathlib import Path
 
 import click
 
@@ -82,6 +83,8 @@ def add(type, name, option, cache, **kwargs):
     if hasattr(store_cls, "cache_dir"):
         if cache is None:
             cache = get_home_dir() / "cache" / name
+        else:
+            cache = Path(cache)
         cache.mkdir(parents=True, exist_ok=True)
         kwargs["cache_dir"] = cache
     store = store_cls(name=name, **kwargs)
