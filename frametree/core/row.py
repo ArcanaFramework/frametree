@@ -243,13 +243,18 @@ class DataRow:
             # rows) or the whole dataset
             spec = self.frameset.columns[column_name]
             try:
-                # self.children[freq] holds the child DataRows themselves (not
-                # DataEntry objects), so fetch the column from each one in turn
-                return [
-                    child_row[column_name]
-                    for child_row in self.children[spec.row_frequency].values()
-                ]
-            except KeyError:
+                if self.frequency == self.frameset.root_freq:
+                    # The data tree is only populated on demand, and the root row
+                    # can be handed out before it is (and outlive the tree context
+                    # it came from), so the descendant rows are looked up via the
+                    # frameset, which ensures the tree is populated
+                    child_rows = list(self.frameset.rows(spec.row_frequency))
+                else:
+                    # self.children[freq] holds the child DataRows themselves (not
+                    # DataEntry objects), so fetch the column from each one in turn
+                    child_rows = list(self.children[spec.row_frequency].values())
+                return [child_row[column_name] for child_row in child_rows]
+            except (KeyError, RuntimeError):
                 # If frameset.column does not exist, raise a clear error
                 raise AttributeError(
                     f"frameset has no attribute 'column' for frequency {spec.row_frequency}"

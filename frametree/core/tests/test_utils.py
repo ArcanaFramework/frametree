@@ -6,7 +6,7 @@ from fileformats.application import Atfx, Tar, TarGzip, Zip
 from fileformats.core import FileSet, from_mime, to_mime
 from fileformats.core.exceptions import FormatMismatchError
 from fileformats.generic import Directory, DirectoryOf, File, UnicodeFile
-from fileformats.image import Png, RasterImage
+from fileformats.image import Png, RasterImage, Svg__Xml
 from fileformats.testing import EncodedText, Foo
 from fileformats.text import TextFile
 
@@ -63,8 +63,8 @@ def archives_of(klass):
 @pytest.mark.parametrize(
     ["klass", "expected"],
     [
-        (Png, Png | RasterImage | archives_of(Png)),
-        (Png | None, Png | RasterImage | archives_of(Png) | None),
+        (Png, Png | RasterImage | archives_of(Png) | Svg__Xml),
+        (Png | None, Png | RasterImage | archives_of(Png) | None | Svg__Xml),
         # Testing formats, which don't have converters registered by other packages
         (
             Foo | EncodedText,
@@ -74,7 +74,7 @@ def archives_of(klass):
         # A list of a type (e.g. items gathered from several rows by a
         # coarser-frequency pipeline, see `frametree.core.pipeline.SourceItems`) is
         # convertible from a list of whatever the element type is convertible from
-        (ty.List[Png], list[Png | RasterImage | archives_of(Png)]),
+        (ty.List[Png], list[Png | RasterImage | archives_of(Png) | Svg__Xml]),
     ],
 )
 def test_convertible_from(klass, expected):

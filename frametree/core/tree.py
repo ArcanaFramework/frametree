@@ -32,14 +32,20 @@ class DataTree(NestedContext):
     _auto_ids: ty.Dict[ty.Tuple[str, ...], ty.Dict[str, int]] = attrs.field(
         factory=auto_ids_default
     )
+    _populated: bool = attrs.field(default=False, init=False)
 
     def enter(self):
         assert self.root is None
         self._set_root()
-        self.frameset.store.populate_tree(self)
 
     def exit(self):
         self.root = None
+        self._populated = False
+
+    def _ensure_populated(self):
+        if not self._populated:
+            self._populated = True
+            self.frameset.store.populate_tree(self)
 
     @property
     def dataset_id(self):
